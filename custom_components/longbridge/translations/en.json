@@ -1,0 +1,142 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Longbridge",
+        "description": "Make an API key in Longbridge (Settings, then API keys) and paste it here. One key connects one family.",
+        "data": {
+          "api_key": "API key",
+          "base_url": "API address"
+        },
+        "data_description": {
+          "api_key": "Starts with lbk. A read-only key shows your family's day but can't trigger or approve chores.",
+          "base_url": "Leave as it is unless you use Longbridge's staging site."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Longbridge API key refused",
+        "description": "Longbridge no longer accepts the API key for {family}. Make a new one in Longbridge (Settings, then API keys) and paste it here.",
+        "data": {
+          "api_key": "API key"
+        },
+        "data_description": {
+          "api_key": "Starts with lbk. It must belong to the same family."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Longbridge refused that API key. Check it, or make a new one.",
+      "invalid_key_format": "A Longbridge API key starts with lbk.",
+      "cannot_connect": "Failed to connect",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This family is already connected.",
+      "reauth_successful": "Re-authentication was successful",
+      "wrong_family": "That key belongs to a different family. Use a key from the family this entry is for."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "chores_done": { "name": "Chores done" },
+      "chores_left": { "name": "Chores left" },
+      "tokens": { "name": "Tokens" },
+      "pending_approvals": { "name": "Pending approvals" }
+    },
+    "binary_sensor": {
+      "school_done": { "name": "School done today" },
+      "all_chores_done": { "name": "All chores done" }
+    },
+    "event": {
+      "events": {
+        "name": "Events",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "school_done": "School done",
+              "chore_completed": "Chore completed",
+              "chore_approved": "Chore approved",
+              "chore_triggered": "Chore triggered",
+              "all_chores_done": "All chores done"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "api_error": { "message": "Longbridge said: {message}" },
+    "cannot_connect": { "message": "Could not reach Longbridge: {message}" },
+    "auth_failed": { "message": "Longbridge refused the API key ({message}). Re-authenticate the integration with a new key." },
+    "unknown_entry": { "message": "No Longbridge family with config entry ID {entry_id}." },
+    "not_loaded": { "message": "The Longbridge family {family} isn't loaded." },
+    "no_family": { "message": "No Longbridge family is set up." },
+    "multiple_families": { "message": "More than one Longbridge family is set up: say which with config_entry_id." },
+    "unknown_trigger": { "message": "No trigger for \"{value}\". Triggers: {options}." },
+    "unknown_chore": { "message": "No chore called \"{value}\". Chores: {options}." },
+    "no_people": { "message": "Say who gets the chore: assign_to or people." }
+  },
+  "services": {
+    "trigger_chore": {
+      "name": "Trigger chore",
+      "description": "Fires a chore trigger: puts its chore on today's chart and returns what was posted, with an announcement to read out.",
+      "fields": {
+        "trigger": { "name": "Trigger", "description": "The trigger, by ID or by its chore's title." },
+        "assign_to": { "name": "Assign to", "description": "A person's name or ID. Overrides the trigger's person (and makes a whoever-is-first trigger theirs)." },
+        "due_by": { "name": "Due by", "description": "Time it must be done by. Overrides the trigger's." },
+        "available_at": { "name": "Available at", "description": "Time it shows up on the chart. Overrides the trigger's." },
+        "config_entry_id": { "name": "Family", "description": "Which Longbridge family, when more than one is set up." }
+      }
+    },
+    "assign_chore": {
+      "name": "Assign chore",
+      "description": "Puts a chore on someone's chart for a day and returns what was posted, with an announcement to read out.",
+      "fields": {
+        "chore": { "name": "Chore", "description": "The chore, by ID or title." },
+        "assign_to": { "name": "Assign to", "description": "One person's name or ID." },
+        "people": { "name": "People", "description": "Several people's names or IDs." },
+        "fcfs": { "name": "Whoever is first", "description": "With two people or more: whoever claims it first gets it." },
+        "date": { "name": "Date", "description": "The day (default today)." },
+        "due_by": { "name": "Due by", "description": "Time it must be done by." },
+        "available_at": { "name": "Available at", "description": "Time it shows up on the chart." },
+        "config_entry_id": { "name": "Family", "description": "Which Longbridge family, when more than one is set up." }
+      }
+    },
+    "complete_chore": {
+      "name": "Complete chore",
+      "description": "Marks a scheduled chore done.",
+      "fields": {
+        "schedule_id": { "name": "Schedule ID", "description": "The chore's schedule ID (from an assignment's schedule_ids)." },
+        "person": { "name": "Person", "description": "For a whoever-is-first chore: who did it." },
+        "date": { "name": "Date", "description": "The day (default today)." },
+        "note": { "name": "Note", "description": "A note for the completion." },
+        "config_entry_id": { "name": "Family", "description": "Which Longbridge family, when more than one is set up." }
+      }
+    },
+    "approve_completion": {
+      "name": "Approve completion",
+      "description": "Approves a completed chore that is waiting for a parent.",
+      "fields": {
+        "completion_id": { "name": "Completion ID", "description": "The completion to approve." },
+        "note": { "name": "Note", "description": "A note for the child." },
+        "config_entry_id": { "name": "Family", "description": "Which Longbridge family, when more than one is set up." }
+      }
+    },
+    "reject_completion": {
+      "name": "Reject completion",
+      "description": "Sends a completed chore back to be done again.",
+      "fields": {
+        "completion_id": { "name": "Completion ID", "description": "The completion to reject." },
+        "note": { "name": "Note", "description": "A note for the child, e.g. what is missing." },
+        "config_entry_id": { "name": "Family", "description": "Which Longbridge family, when more than one is set up." }
+      }
+    },
+    "approve_all": {
+      "name": "Approve all",
+      "description": "Approves every completion waiting for a parent, except ones with a photo to look at.",
+      "fields": {
+        "config_entry_id": { "name": "Family", "description": "Which Longbridge family, when more than one is set up." }
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+[
+  { "id": 12, "title": "Put away clean clothes", "icon": "👕", "points": 4, "category": "core", "requires_approval": false, "requires_photo": false },
+  { "id": 14, "title": "Scoop the litter box", "icon": "🐈", "points": 3, "category": "core", "requires_approval": true, "requires_photo": false }
+]

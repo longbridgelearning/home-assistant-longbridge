@@ -1,0 +1,110 @@
+trigger_chore:
+  fields:
+    trigger:
+      required: true
+      example: "Put away clean clothes"
+      selector:
+        text:
+    assign_to:
+      example: "Ada"
+      selector:
+        text:
+    due_by:
+      selector:
+        time:
+    available_at:
+      selector:
+        time:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: longbridge
+
+assign_chore:
+  fields:
+    chore:
+      required: true
+      example: "Scoop the litter box"
+      selector:
+        text:
+    assign_to:
+      example: "Ada"
+      selector:
+        text:
+    people:
+      example: '["Ada", "Theo"]'
+      selector:
+        text:
+          multiple: true
+    fcfs:
+      selector:
+        boolean:
+    date:
+      selector:
+        date:
+    due_by:
+      selector:
+        time:
+    available_at:
+      selector:
+        time:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: longbridge
+
+complete_chore:
+  fields:
+    schedule_id:
+      required: true
+      example: "88"
+      selector:
+        text:
+    person:
+      selector:
+        text:
+    date:
+      selector:
+        date:
+    note:
+      selector:
+        text:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: longbridge
+
+approve_completion:
+  fields:
+    completion_id:
+      required: true
+      selector:
+        text:
+    note:
+      selector:
+        text:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: longbridge
+
+reject_completion:
+  fields:
+    completion_id:
+      required: true
+      selector:
+        text:
+    note:
+      selector:
+        text:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: longbridge
+
+approve_all:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: longbridge

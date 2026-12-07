@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-07",
+  "generated_at": "2026-12-07T15:00:00Z",
+  "cursor": 100,
+  "children": [
+    {
+      "person_id": "p_ada",
+      "name": "Ada",
+      "paused": false,
+      "chores": { "due": 5, "done": 3, "pending": 1, "left": 1 },
+      "school": { "done": true, "minutes": 17, "goal_minutes": 15 },
+      "tokens": { "balance": 42 }
+    },
+    {
+      "person_id": "p_theo",
+      "name": "Theo",
+      "paused": false,
+      "chores": { "due": 2, "done": 2, "pending": 0, "left": 0 },
+      "school": null,
+      "tokens": null
+    }
+  ],
+  "approvals": { "pending": 2 }
+}

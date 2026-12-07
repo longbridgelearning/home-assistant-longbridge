@@ -1,0 +1,31 @@
+{
+  "entity": {
+    "sensor": {
+      "chores_done": { "default": "mdi:checkbox-marked-circle-outline" },
+      "chores_left": { "default": "mdi:format-list-checks" },
+      "tokens": { "default": "mdi:piggy-bank-outline" },
+      "pending_approvals": { "default": "mdi:account-clock-outline" }
+    },
+    "binary_sensor": {
+      "school_done": {
+        "default": "mdi:school-outline",
+        "state": { "on": "mdi:school" }
+      },
+      "all_chores_done": {
+        "default": "mdi:broom",
+        "state": { "on": "mdi:check-all" }
+      }
+    },
+    "event": {
+      "events": { "default": "mdi:bell-ring-outline" }
+    }
+  },
+  "services": {
+    "trigger_chore": { "service": "mdi:gesture-tap-button" },
+    "assign_chore": { "service": "mdi:clipboard-account-outline" },
+    "complete_chore": { "service": "mdi:check-circle-outline" },
+    "approve_completion": { "service": "mdi:thumb-up-outline" },
+    "reject_completion": { "service": "mdi:thumb-down-outline" },
+    "approve_all": { "service": "mdi:check-all" }
+  }
+}

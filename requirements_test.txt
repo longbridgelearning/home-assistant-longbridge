@@ -1,0 +1,4 @@
+# Pins Home Assistant 2026.10.4 (the newest it supports as of 2026-12).
+pytest-homeassistant-custom-component==0.13.375
+ruff==0.17.6
+jsonschema==4.25.1

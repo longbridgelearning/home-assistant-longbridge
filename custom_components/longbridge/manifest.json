@@ -1,0 +1,12 @@
+{
+  "domain": "longbridge",
+  "name": "Longbridge Learning",
+  "codeowners": ["@liftedkilt"],
+  "config_flow": true,
+  "documentation": "https://longbridgelearning.com/developers/home-assistant",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/longbridgelearning/home-assistant-longbridge/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

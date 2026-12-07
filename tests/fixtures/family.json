@@ -1,0 +1,8 @@
+{
+  "family": { "id": "fam_1", "name": "The Hollands", "timezone": "America/New_York", "today": "2026-12-07" },
+  "people": [
+    { "id": "p_ada", "name": "Ada", "role": "child", "color": "#f7a548", "avatar": "fox", "paused": false },
+    { "id": "p_theo", "name": "Theo", "role": "child", "color": "#2f5c94", "avatar": "owl", "paused": false },
+    { "id": "p_will", "name": "Will", "role": "parent", "color": "#1f4a3d", "avatar": "bear", "paused": false }
+  ]
+}

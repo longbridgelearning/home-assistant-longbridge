@@ -1,0 +1,1743 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Longbridge API",
+    "version": "1",
+    "description": "The public API for Home Assistant and scripts (apps/mcp/docs/API-V1.md). Every answer carries Longbridge-Api-Version: 1. Changes within v1 are additive only.\n\nAuth: Authorization: Bearer lbk.… (an account API key; read-scope keys may only GET). Session tokens are refused."
+  },
+  "servers": [
+    {
+      "url": "https://api.longbridgelearning.com",
+      "description": "Production"
+    },
+    {
+      "url": "https://mcp.longbridgelearning.com",
+      "description": "Production (the MCP host)"
+    },
+    {
+      "url": "https://api.staging.learning.longbridgelabs.dev",
+      "description": "Staging"
+    }
+  ],
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Family",
+      "description": "Who's in the family, and how today is going."
+    },
+    {
+      "name": "Chores",
+      "description": "The chore list: what each child has today, putting a chore on it, and ticking one off."
+    },
+    {
+      "name": "Approvals",
+      "description": "Ticked chores waiting for a parent to check them."
+    },
+    {
+      "name": "Triggers",
+      "description": "Chores that go on the list when something happens in the house: the dryer stops, the litter box fills up."
+    },
+    {
+      "name": "Events",
+      "description": "Everything that happened in the family, in order, for polling."
+    }
+  ],
+  "paths": {
+    "/v1/family": {
+      "get": {
+        "tags": [
+          "Family"
+        ],
+        "operationId": "getFamily",
+        "summary": "The family and its people",
+        "description": "Its name, time zone and today, and everyone with whether they're paused.",
+        "responses": {
+          "200": {
+            "description": "The family",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Family"
+                },
+                "example": {
+                  "family": {
+                    "id": "fam_1",
+                    "name": "The Hollands",
+                    "timezone": "America/New_York",
+                    "today": "2026-12-07"
+                  },
+                  "people": [
+                    {
+                      "id": "p_ada1",
+                      "name": "Ada",
+                      "role": "child",
+                      "color": "coral",
+                      "avatar": "",
+                      "paused": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/summary": {
+      "get": {
+        "tags": [
+          "Family"
+        ],
+        "operationId": "getSummary",
+        "summary": "Everything for a dashboard or Home Assistant's poll",
+        "description": "Each child's chores, school and tokens for the day, and approvals waiting. An app that is off or doesn't answer is null, not an error.",
+        "responses": {
+          "200": {
+            "description": "The summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                },
+                "example": {
+                  "date": "2026-12-07",
+                  "generated_at": "2026-12-07T18:00:00.000Z",
+                  "cursor": 1234,
+                  "children": [
+                    {
+                      "person_id": "p_ada1",
+                      "name": "Ada",
+                      "paused": false,
+                      "chores": {
+                        "due": 5,
+                        "done": 3,
+                        "pending": 1,
+                        "left": 1
+                      },
+                      "school": {
+                        "done": true,
+                        "minutes": 17,
+                        "goal_minutes": 15
+                      },
+                      "tokens": {
+                        "balance": 42
+                      }
+                    }
+                  ],
+                  "approvals": {
+                    "pending": 2
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "The family's local date, YYYY-MM-DD",
+              "example": "2026-12-07"
+            },
+            "description": "Default: today"
+          }
+        ]
+      }
+    },
+    "/v1/people/{person}/chores": {
+      "get": {
+        "tags": [
+          "Chores"
+        ],
+        "operationId": "getPersonChores",
+        "summary": "A person's chores on a day",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Their day",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonChores"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "person",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Id or name"
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "The family's local date, YYYY-MM-DD",
+              "example": "2026-12-07"
+            },
+            "description": "Default: today"
+          }
+        ]
+      }
+    },
+    "/v1/chores": {
+      "get": {
+        "tags": [
+          "Chores"
+        ],
+        "operationId": "listChores",
+        "summary": "The family's chores",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Chores",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Chore"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/chores/{chore_id}/assign": {
+      "post": {
+        "tags": [
+          "Chores"
+        ],
+        "operationId": "assignChore",
+        "summary": "Put a chore on a day",
+        "description": "For one person, several, or whoever is first (fcfs, two people or more).",
+        "responses": {
+          "201": {
+            "description": "Assigned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assignment"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "chore_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": ""
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignBody"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/schedules/{schedule_id}/complete": {
+      "post": {
+        "tags": [
+          "Chores"
+        ],
+        "operationId": "completeChore",
+        "summary": "Tick a chore",
+        "description": "As the parent: approved straight away unless the chore needs a check.",
+        "responses": {
+          "200": {
+            "description": "The completion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Completion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "schedule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": ""
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteBody"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/approvals": {
+      "get": {
+        "tags": [
+          "Approvals"
+        ],
+        "operationId": "listApprovals",
+        "summary": "Chores waiting for a parent",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Waiting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Approval"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/approvals/approve-all": {
+      "post": {
+        "tags": [
+          "Approvals"
+        ],
+        "operationId": "approveAll",
+        "summary": "Approve every waiting chore",
+        "description": "Skips any still waiting for its photo.",
+        "responses": {
+          "200": {
+            "description": "What was approved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApproveAll"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/approvals/{completion_id}/approve": {
+      "post": {
+        "tags": [
+          "Approvals"
+        ],
+        "operationId": "approve",
+        "summary": "Approve a chore",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Approved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Completion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "completion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": ""
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteBody"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/approvals/{completion_id}/reject": {
+      "post": {
+        "tags": [
+          "Approvals"
+        ],
+        "operationId": "reject",
+        "summary": "Send a chore back (not yet)",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Completion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "completion_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": ""
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteBody"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/triggers": {
+      "get": {
+        "tags": [
+          "Triggers"
+        ],
+        "operationId": "listTriggers",
+        "summary": "The family's triggers",
+        "description": "Never their URL tokens: a key fires a trigger by id.",
+        "responses": {
+          "200": {
+            "description": "Triggers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Trigger"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/triggers/{id}/fire": {
+      "post": {
+        "tags": [
+          "Triggers"
+        ],
+        "operationId": "fireTrigger",
+        "summary": "Fire a trigger",
+        "description": "Puts its chore on today's list. assign_to overrides the trigger's person (and makes a whoever-is-first trigger one person's). Each firing of a whoever-is-first trigger that allows repeats is its own claimable chore (one per load). 409 already_on_today when the chore is already on the list and the trigger doesn't allow repeats; 429 cooling_down within its cooldown.",
+        "responses": {
+          "201": {
+            "description": "Fired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assignment"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "The trigger's id"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FireBody"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "operationId": "listEvents",
+        "summary": "The family's event log",
+        "description": "Oldest first after `after` (a seq). Without `after`: the newest `limit`, still oldest first. Poll with the last cursor.",
+        "responses": {
+          "200": {
+            "description": "Events",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Events"
+                },
+                "example": {
+                  "events": [
+                    {
+                      "id": "ev_1",
+                      "seq": 1235,
+                      "type": "lessons.daily_goal.met",
+                      "occurred_at": "2026-12-07T16:00:00.000Z",
+                      "person_id": "p_ada1",
+                      "person_name": "Ada",
+                      "data": {
+                        "person_id": "p_ada1",
+                        "date": "2026-12-07",
+                        "minutes": 17
+                      }
+                    }
+                  ],
+                  "cursor": 1235
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "An event type, or a prefix ending in . (chores.)"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "lbk.<family>.<key id>.<secret>"
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "An error",
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            },
+            "description": "On 429 rate_limited"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "bad_request",
+                "message": "no one called Zephyrine in this family"
+              }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "bad_request, unauthorized, read_only, forbidden, not_found, conflict (or the app's own code on a 409, e.g. already_on_today), rate_limited, cooling_down, unavailable",
+                "example": "bad_request"
+              },
+              "message": {
+                "type": "string",
+                "description": "Words for a person",
+                "example": "no one called Zephyrine in this family"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ]
+      },
+      "Person": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A person's id",
+            "example": "p_ada1"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ada"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "parent",
+              "child"
+            ]
+          },
+          "color": {
+            "type": "string"
+          },
+          "avatar": {
+            "type": "string"
+          },
+          "paused": {
+            "type": "boolean",
+            "description": "Paused in Chores: no chores, penalties or whoever-is-first"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "role",
+          "color",
+          "avatar",
+          "paused"
+        ]
+      },
+      "Family": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "example": "fam_1"
+              },
+              "name": {
+                "type": "string",
+                "example": "The Hollands"
+              },
+              "timezone": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "example": "America/New_York"
+              },
+              "today": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "timezone",
+              "today"
+            ]
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "family",
+          "people"
+        ]
+      },
+      "ChoreCounts": {
+        "type": "object",
+        "properties": {
+          "due": {
+            "type": "integer",
+            "description": "Chores on the day, less whoever-is-first ones someone else took"
+          },
+          "done": {
+            "type": "integer",
+            "description": "Approved or excused"
+          },
+          "pending": {
+            "type": "integer",
+            "description": "Ticked, waiting for a parent"
+          },
+          "left": {
+            "type": "integer",
+            "description": "due − done − pending"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "due",
+          "done",
+          "pending",
+          "left"
+        ]
+      },
+      "ChildSummary": {
+        "type": "object",
+        "properties": {
+          "person_id": {
+            "type": "string",
+            "description": "A person's id",
+            "example": "p_ada1"
+          },
+          "name": {
+            "type": "string"
+          },
+          "paused": {
+            "type": "boolean"
+          },
+          "chores": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ChoreCounts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when Chores didn't answer"
+          },
+          "school": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "done": {
+                    "type": "boolean",
+                    "description": "Met the daily Lessons goal"
+                  },
+                  "minutes": {
+                    "type": "integer"
+                  },
+                  "goal_minutes": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "done",
+                  "minutes",
+                  "goal_minutes"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when Lessons is off for the family or child"
+          },
+          "tokens": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "balance": {
+                    "type": "integer"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "balance"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when the Jar is hidden"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "person_id",
+          "name",
+          "paused",
+          "chores",
+          "school",
+          "tokens"
+        ]
+      },
+      "Summary": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cursor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The newest event's seq, to start GET /v1/events?after= from (null when the log didn't answer)"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChildSummary"
+            }
+          },
+          "approvals": {
+            "type": "object",
+            "properties": {
+              "pending": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "pending"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "generated_at",
+          "cursor",
+          "children",
+          "approvals"
+        ]
+      },
+      "DayChore": {
+        "type": "object",
+        "properties": {
+          "schedule_id": {
+            "type": "integer"
+          },
+          "chore_id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "points": {
+            "type": "integer"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "done",
+              "pending",
+              "excused",
+              "locked",
+              "taken"
+            ]
+          },
+          "fcfs": {
+            "type": "boolean",
+            "description": "Whoever is first"
+          },
+          "taken_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who took a whoever-is-first chore"
+          },
+          "available_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "HH:MM, 24-hour, or null"
+          },
+          "due_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "HH:MM, 24-hour, or null"
+          },
+          "completion_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Set once ticked: approve or reject it by this"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "schedule_id",
+          "chore_id",
+          "title",
+          "icon",
+          "points",
+          "state",
+          "fcfs",
+          "taken_by",
+          "available_at",
+          "due_by",
+          "completion_id"
+        ]
+      },
+      "PersonChores": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "person_id": {
+            "type": "string",
+            "description": "A person's id",
+            "example": "p_ada1"
+          },
+          "chores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayChore"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "person_id",
+          "chores"
+        ]
+      },
+      "Chore": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "points": {
+            "type": "integer"
+          },
+          "category": {
+            "type": "string"
+          },
+          "requires_approval": {
+            "type": "boolean"
+          },
+          "requires_photo": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "icon",
+          "points",
+          "category",
+          "requires_approval",
+          "requires_photo"
+        ]
+      },
+      "AssignBody": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "A person's id (p_…) or name, matched case-insensitively",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Ada"
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A person's id (p_…) or name, matched case-insensitively",
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "Ada"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "The family's local date, YYYY-MM-DD",
+            "example": "2026-12-07"
+          },
+          "fcfs": {
+            "type": "boolean",
+            "description": "Whoever is first: needs two people or more"
+          },
+          "due_by": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "HH:MM, 24-hour, the family's time zone",
+            "example": "18:00"
+          },
+          "available_at": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "HH:MM, 24-hour, the family's time zone",
+            "example": "18:00"
+          }
+        },
+        "additionalProperties": false,
+        "required": [],
+        "description": "person or people (one of them)"
+      },
+      "Assignment": {
+        "type": "object",
+        "properties": {
+          "chore": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "title": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string"
+              },
+              "points": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "title",
+              "icon",
+              "points"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "The family's local date, YYYY-MM-DD",
+            "example": "2026-12-07"
+          },
+          "fcfs": {
+            "type": "boolean"
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "A person's id",
+                  "example": "p_ada1"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          },
+          "schedule_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "due_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "HH:MM, 24-hour, or null"
+          },
+          "available_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "HH:MM, 24-hour, or null"
+          },
+          "announcement": {
+            "type": "string",
+            "description": "Plain templated words for a speaker (no AI)"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "chore",
+          "date",
+          "fcfs",
+          "people",
+          "schedule_ids",
+          "due_by",
+          "available_at",
+          "announcement"
+        ],
+        "example": {
+          "chore": {
+            "id": 12,
+            "title": "Put away clean clothes",
+            "icon": "👕",
+            "points": 4
+          },
+          "date": "2026-12-07",
+          "fcfs": true,
+          "people": [
+            {
+              "id": "p_ada1",
+              "name": "Ada"
+            },
+            {
+              "id": "p_theo1",
+              "name": "Theo"
+            }
+          ],
+          "schedule_ids": [
+            88,
+            89
+          ],
+          "due_by": null,
+          "available_at": null,
+          "announcement": "Put away clean clothes is on the chore chart for Ada and Theo. First one to claim it gets it."
+        }
+      },
+      "CompleteBody": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "Whoever-is-first chores only: who took it",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Ada"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "The family's local date, YYYY-MM-DD",
+            "example": "2026-12-07"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false,
+        "required": []
+      },
+      "Completion": {
+        "type": "object",
+        "properties": {
+          "completion_id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "description": "approved, pending (waiting for a parent) or rejected"
+          },
+          "person_id": {
+            "type": "string",
+            "description": "A person's id",
+            "example": "p_ada1"
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "completion_id",
+          "status",
+          "person_id",
+          "date"
+        ]
+      },
+      "NoteBody": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false,
+        "required": []
+      },
+      "Approval": {
+        "type": "object",
+        "properties": {
+          "completion_id": {
+            "type": "integer"
+          },
+          "person_id": {
+            "type": "string",
+            "description": "A person's id",
+            "example": "p_ada1"
+          },
+          "name": {
+            "type": "string"
+          },
+          "chore_id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "The family's local date, YYYY-MM-DD",
+            "example": "2026-12-07"
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "has_photo": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "completion_id",
+          "person_id",
+          "name",
+          "chore_id",
+          "title",
+          "date",
+          "completed_at",
+          "has_photo"
+        ]
+      },
+      "ApproveAll": {
+        "type": "object",
+        "properties": {
+          "approved": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Waiting for a photo, or refused"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "approved",
+          "skipped"
+        ]
+      },
+      "Trigger": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "chore_id": {
+            "type": "integer"
+          },
+          "chore_title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "person_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fcfs": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "cooldown_minutes": {
+            "type": "integer"
+          },
+          "allow_repeat": {
+            "type": "boolean",
+            "description": "May fire again while the last one is still open (one per load)"
+          },
+          "due_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "HH:MM, 24-hour, or null"
+          },
+          "available_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "HH:MM, 24-hour, or null"
+          },
+          "last_fired_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "chore_id",
+          "chore_title",
+          "person_id",
+          "fcfs",
+          "enabled",
+          "cooldown_minutes",
+          "allow_repeat",
+          "due_by",
+          "available_at",
+          "last_fired_at"
+        ]
+      },
+      "FireBody": {
+        "type": "object",
+        "properties": {
+          "assign_to": {
+            "type": "string",
+            "description": "Give it to this person instead of the trigger's (a whoever-is-first trigger becomes theirs). A paused or unknown person is a 400.",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Ada"
+          },
+          "due_by": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "HH:MM, 24-hour, the family's time zone",
+            "example": "18:00"
+          },
+          "available_at": {
+            "type": "string",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "description": "HH:MM, 24-hour, the family's time zone",
+            "example": "18:00"
+          }
+        },
+        "additionalProperties": false,
+        "required": [],
+        "example": {
+          "assign_to": "Ada"
+        }
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "ev_9wnhds5y6t95nfc62fpk"
+          },
+          "seq": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string",
+            "example": "lessons.daily_goal.met"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "person_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "person_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The event's own fields: GET /api/types of the events app"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "seq",
+          "type",
+          "occurred_at",
+          "person_id",
+          "person_name",
+          "data"
+        ]
+      },
+      "Events": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            }
+          },
+          "cursor": {
+            "type": "integer",
+            "description": "The last returned seq, or after when nothing is new"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "events",
+          "cursor"
+        ]
+      }
+    }
+  }
+}

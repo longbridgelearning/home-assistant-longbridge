@@ -1,0 +1,6 @@
+[
+  { "id": 7, "chore_id": 12, "chore_title": "Put away clean clothes", "person_id": null, "fcfs": true, "enabled": true,
+    "cooldown_minutes": 0, "allow_repeat": true, "due_by": null, "available_at": null, "last_fired_at": null },
+  { "id": 9, "chore_id": 14, "chore_title": "Scoop the litter box", "person_id": "p_theo", "fcfs": false, "enabled": true,
+    "cooldown_minutes": 60, "allow_repeat": false, "due_by": "18:00", "available_at": null, "last_fired_at": null }
+]
