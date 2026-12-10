@@ -18,7 +18,14 @@ SCHOOL = {
     "occurred_at": "2026-12-07T15:01:00Z",
     "person_id": "p_ada",
     "person_name": "Ada",
-    "data": {"person_id": "p_ada", "date": "2026-12-07", "subject": "math", "goal_kind": "daily", "minutes": 17, "problems": 12},
+    "data": {
+        "person_id": "p_ada",
+        "date": "2026-12-07",
+        "subject": "math",
+        "goal_kind": "daily",
+        "minutes": 17,
+        "problems": 12,
+    },
 }
 TRIGGERED = {
     "id": "evt_102",
