@@ -94,7 +94,7 @@ Every Longbridge event fires `longbridge_event` on the Home Assistant event bus:
 ```yaml
 event_type: longbridge_event
 data:
-  type: lessons.daily_goal.met
+  type: lessons.goal.met
   person_id: p_…
   person_name: Ada
   data: { … }            # the event's own data
@@ -106,7 +106,7 @@ Some also fire a friendlier event with the same data:
 
 | Bus event | Longbridge event |
 | --- | --- |
-| `longbridge_school_done` | `lessons.daily_goal.met` (today's school is done) |
+| `longbridge_school_done` | `lessons.goal.met`: a child met a daily goal, once per subject (`data.subject`, `data.goal_kind` is `daily` or `reading`) |
 | `longbridge_chore_completed` | `chores.completion.done` |
 | `longbridge_chore_approved` | `chores.completion.approved` |
 | `longbridge_chore_triggered` | `chores.trigger.fired` (`data.chore_title`, `data.person_ids`) |
