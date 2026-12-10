@@ -14,11 +14,11 @@ from .conftest import API, setup_integration
 SCHOOL = {
     "id": "evt_101",
     "seq": 101,
-    "type": "lessons.daily_goal.met",
+    "type": "lessons.goal.met",
     "occurred_at": "2026-12-07T15:01:00Z",
     "person_id": "p_ada",
     "person_name": "Ada",
-    "data": {"minutes": 17},
+    "data": {"person_id": "p_ada", "date": "2026-12-07", "subject": "math", "goal_kind": "daily", "minutes": 17, "problems": 12},
 }
 TRIGGERED = {
     "id": "evt_102",
@@ -63,7 +63,7 @@ async def test_events_fire_without_replay(
     await hass.async_block_till_done()
 
     assert _events_calls(mock_api) == [f"{API}/events?after=100"]
-    assert [e.data["type"] for e in all_events] == ["lessons.daily_goal.met", "chores.trigger.fired"]
+    assert [e.data["type"] for e in all_events] == ["lessons.goal.met", "chores.trigger.fired"]
     assert len(school) == 1
     assert school[0].data["person_name"] == "Ada"
     assert school[0].data["person_id"] == "p_ada"

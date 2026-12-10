@@ -727,13 +727,15 @@
                     {
                       "id": "ev_1",
                       "seq": 1235,
-                      "type": "lessons.daily_goal.met",
+                      "type": "lessons.goal.met",
                       "occurred_at": "2026-12-07T16:00:00.000Z",
                       "person_id": "p_ada1",
                       "person_name": "Ada",
                       "data": {
                         "person_id": "p_ada1",
                         "date": "2026-12-07",
+                        "subject": "math",
+                        "goal_kind": "daily",
                         "minutes": 17
                       }
                     }
@@ -1683,7 +1685,7 @@
           },
           "type": {
             "type": "string",
-            "example": "lessons.daily_goal.met"
+            "example": "lessons.goal.met"
           },
           "occurred_at": {
             "type": "string",

@@ -25,7 +25,12 @@ EVENT_CHORE_TRIGGERED: Final = "longbridge_chore_triggered"
 EVENT_ALL_CHORES_DONE: Final = "longbridge_all_chores_done"
 
 # Longbridge event type -> (bus event, event entity type).
+# Lessons announces lessons.goal.met once per subject goal met (data.subject,
+# data.goal_kind "daily" or "reading"). lessons.daily_goal.met is the name
+# 1.0.0 listened for, which Lessons never sent; it stays mapped so an
+# automation written against it keeps working.
 FRIENDLY_EVENTS: Final[dict[str, tuple[str, str]]] = {
+    "lessons.goal.met": (EVENT_SCHOOL_DONE, "school_done"),
     "lessons.daily_goal.met": (EVENT_SCHOOL_DONE, "school_done"),
     "chores.completion.done": (EVENT_CHORE_COMPLETED, "chore_completed"),
     "chores.completion.approved": (EVENT_CHORE_APPROVED, "chore_approved"),
