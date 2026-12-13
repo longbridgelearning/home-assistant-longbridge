@@ -48,5 +48,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: LongbridgeConfigEntry) -
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: LongbridgeConfigEntry) -> bool:
-    """Unload a config entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    """Unload a config entry, and take its triggers, chores and people out of the services' dropdowns."""
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        # The entry is UNLOAD_IN_PROGRESS now, so the dropdowns list only the families still loaded.
+        async_update_service_options(hass)
+    return unloaded
