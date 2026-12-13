@@ -158,3 +158,17 @@ async def test_dropdowns_list_triggers_by_title(
     assert trigger["custom_value"] is True
     people = descriptions[DOMAIN]["trigger_chore"]["fields"]["assign_to"]["selector"]["select"]["options"]
     assert {"label": "Ada", "value": "Ada"} in people
+
+
+async def test_dropdowns_drop_an_unloaded_family(
+    hass: HomeAssistant, mock_api: AiohttpClientMocker, config_entry: MockConfigEntry
+) -> None:
+    """Unloading the family takes its triggers and people out of the dropdowns."""
+    from homeassistant.helpers.service import async_get_all_descriptions
+
+    await setup_integration(hass, config_entry)
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
+    descriptions = await async_get_all_descriptions(hass)
+    assert descriptions[DOMAIN]["trigger_chore"]["fields"]["trigger"]["selector"]["select"]["options"] == []
+    assert descriptions[DOMAIN]["trigger_chore"]["fields"]["assign_to"]["selector"]["select"]["options"] == []
