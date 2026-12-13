@@ -123,10 +123,12 @@ class LongbridgeCoordinator(DataUpdateCoordinator[LongbridgeData]):
             raise UpdateFailed(err.message) from err
 
         data = LongbridgeData.from_summary(summary)
-        if self.cursor is None:
+        if self.cursor is None and (cursor := summary.get("cursor")) is not None:
             # Start from now: events from before start-up are never replayed.
-            cursor = summary.get("cursor")
-            self.cursor = int(cursor) if cursor is not None else 0
+            # The summary's cursor is null when the event log didn't answer;
+            # starting from 0 then would replay the family's whole history,
+            # so events wait (async_poll_events skips) until a summary has one.
+            self.cursor = int(cursor)
         self._check_all_done(data)
         return data
 
