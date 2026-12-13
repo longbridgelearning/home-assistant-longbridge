@@ -9,7 +9,7 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_capture_events, async_fire_time_changed
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from .conftest import API, setup_integration
+from .conftest import API, load, setup_integration
 
 SCHOOL = {
     "id": "evt_101",
@@ -91,3 +91,37 @@ async def test_events_fire_without_replay(
     await hass.async_block_till_done()
     assert _events_calls(mock_api)[-1] == f"{API}/events?after=102"
     assert len(all_events) == 2
+
+
+async def test_null_cursor_does_not_replay_history(
+    hass: HomeAssistant, mock_api: AiohttpClientMocker, config_entry: MockConfigEntry
+) -> None:
+    """A summary without a cursor (the log didn't answer) waits for one instead of starting at 0."""
+    summary = load("summary.json")
+    mock_api.clear_requests()
+    mock_api.get(f"{API}/family", json=load("family.json"))
+    mock_api.get(f"{API}/summary", json={**summary, "cursor": None})
+    mock_api.get(f"{API}/triggers", json=load("triggers.json"))
+    mock_api.get(f"{API}/chores", json=load("chores.json"))
+    all_events = async_capture_events(hass, "longbridge_event")
+
+    await setup_integration(hass, config_entry)
+    assert config_entry.runtime_data.cursor is None
+
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=31))
+    await hass.async_block_till_done()
+    assert _events_calls(mock_api) == []
+    assert all_events == []
+
+    # The next summary has a cursor: polling starts there.
+    mock_api.clear_requests()
+    mock_api.get(f"{API}/summary", json=summary)
+    mock_api.get(f"{API}/events?after=100", json={"events": [], "cursor": 100})
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=62))
+    await hass.async_block_till_done()
+    assert config_entry.runtime_data.cursor == 100
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=93))
+    await hass.async_block_till_done()
+    calls = _events_calls(mock_api)
+    assert calls and set(calls) == {f"{API}/events?after=100"}
+    assert all_events == []
