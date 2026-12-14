@@ -75,6 +75,7 @@ class LongbridgeCoordinator(DataUpdateCoordinator[LongbridgeData]):
         self.cursor: int | None = None
         self._all_done: dict[str, bool] = {}
         self._polling_events = False
+        self._reauth_asked = False
         self.family_device_id: str | None = None
 
     @property
@@ -118,6 +119,7 @@ class LongbridgeCoordinator(DataUpdateCoordinator[LongbridgeData]):
                 await self.async_refresh_directory()
             summary = await self.client.get_summary()
         except LongbridgeAuthError as err:
+            self._reauth_asked = True  # Home Assistant asks for the new key; the event poll stops trying the old one.
             raise ConfigEntryAuthFailed(err.message) from err
         except LongbridgeError as err:
             raise UpdateFailed(err.message) from err
@@ -171,7 +173,8 @@ class LongbridgeCoordinator(DataUpdateCoordinator[LongbridgeData]):
         )
 
     async def _async_poll_events(self, _now: datetime | None = None) -> None:
-        if self._polling_events or self.cursor is None:
+        # Once the key is refused, no more tries with it until a new one reloads the entry.
+        if self._polling_events or self.cursor is None or self._reauth_asked:
             return
         self._polling_events = True
         try:
@@ -184,7 +187,9 @@ class LongbridgeCoordinator(DataUpdateCoordinator[LongbridgeData]):
         try:
             page = await self.client.get_events(after=self.cursor)
         except LongbridgeAuthError:
-            self.config_entry.async_start_reauth(self.hass)
+            if not self._reauth_asked:
+                self._reauth_asked = True
+                self.config_entry.async_start_reauth(self.hass)
             return 0
         except LongbridgeError as err:
             _LOGGER.debug("Could not fetch Longbridge events: %s", err)
