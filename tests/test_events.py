@@ -125,3 +125,23 @@ async def test_null_cursor_does_not_replay_history(
     calls = _events_calls(mock_api)
     assert calls and set(calls) == {f"{API}/events?after=100"}
     assert all_events == []
+
+
+async def test_refused_key_asks_for_a_new_one_once_and_stops_polling(
+    hass: HomeAssistant, mock_api: AiohttpClientMocker, config_entry: MockConfigEntry
+) -> None:
+    """A 401 on the event poll starts one reauth, and the old key isn't tried every 30 seconds after."""
+    mock_api.get(
+        f"{API}/events?after=100",
+        status=401,
+        json={"error": {"code": "unauthorized", "message": "That key isn't valid."}},
+    )
+    await setup_integration(hass, config_entry)
+
+    for seconds in (31, 62, 93):
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=seconds))
+        await hass.async_block_till_done()
+
+    assert _events_calls(mock_api) == [f"{API}/events?after=100"]
+    flows = hass.config_entries.flow.async_progress()
+    assert [f["context"]["source"] for f in flows] == ["reauth"]

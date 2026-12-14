@@ -144,3 +144,14 @@ async def test_reauth_other_family(
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "wrong_family"
     assert config_entry.data[CONF_API_KEY] == API_KEY
+
+
+async def test_answer_without_a_family_id(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
+    """An answer with no family id is an error on the form, not an exception."""
+    aioclient_mock.get(f"{API}/family", json={"family": {"name": "The Hollands"}, "people": []})
+    result = await _start(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_API_KEY: API_KEY, CONF_BASE_URL: DEFAULT_BASE_URL}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "cannot_connect"}

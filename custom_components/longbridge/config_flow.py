@@ -32,7 +32,12 @@ class LongbridgeConfigFlow(ConfigFlow, domain=DOMAIN):
             return None, {CONF_API_KEY: "invalid_key_format"}
         client = LongbridgeClient(async_get_clientsession(self.hass), api_key, base_url)
         try:
-            return await client.get_family(), {}
+            answer = await client.get_family()
+            # An answer with no family id can't name an entry: the same as no answer.
+            if not str((answer.get("family") or {}).get("id") or ""):
+                _LOGGER.error("The Longbridge API's family answer has no family id")
+                return None, {"base": "cannot_connect"}
+            return answer, {}
         except LongbridgeAuthError:
             return None, {"base": "invalid_auth"}
         except LongbridgeConnectionError:
@@ -52,7 +57,7 @@ class LongbridgeConfigFlow(ConfigFlow, domain=DOMAIN):
             answer, errors = await self._validate(api_key, base_url)
             if answer is not None:
                 family = answer.get("family") or {}
-                await self.async_set_unique_id(str(family["id"]))
+                await self.async_set_unique_id(str(family.get("id")))
                 self._abort_if_unique_id_configured()
                 return self.async_create_entry(
                     title=family.get("name") or "Longbridge",
